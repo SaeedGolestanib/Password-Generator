@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تولیدکننده رمز عبور حرفه‌ای - سعید گلستانی</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+ font-family:'Segoe UI', tahoma;
+}
+body{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ background:linear-gradient(135deg,#0f172a,#1e293b,#334155);
+ padding:20px;
+}
+.container{
+ width:750px;
+ max-width:100%;
+ background:rgba(255,255,255,.1);
+ backdrop-filter:blur(18px);
+ border:1px solid rgba(255,255,255,.2);
+ border-radius:30px;
+ padding:30px;
+ color:white;
+ box-shadow:0 15px 45px rgba(0,0,0,.5);
+ transition:0.3s;
+}
+h1{
+ text-align:center;
+ margin-bottom:20px;
+ font-size:1.8rem;
+}
+.output{
+ display:flex;
+ gap:12px;
+ margin-bottom:20px;
+}
+.output input{
+ flex:1;
+ padding:15px;
+ font-size:18px;
+ border:none;
+ border-radius:16px;
+ background:#fff;
+ color:#111;
+ font-weight:bold;
+ text-align:center;
+ letter-spacing:1px;
+ word-break:break-all;
+}
+/* فونت کوچک‌تر برای رمزهای خیلی بلند */
+@media (max-width:550px){
+ .output input{ font-size:14px; }
+}
+.btn{
+ border:none;
+ cursor:pointer;
+ padding:12px 20px;
+ border-radius:16px;
+ font-size:16px;
+ transition:0.2s;
+}
+.btn:active{ transform:scale(0.96);}
+.generate{
+ width:100%;
+ background:#00c853;
+ color:white;
+ margin-top:20px;
+ font-weight:bold;
+}
+.copy{
+ background:#2196f3;
+ color:white;
+}
+.refresh{
+ background:#ff9800;
+ color:white;
+}
+.option{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:12px 8px;
+ border-bottom:1px solid rgba(255,255,255,.1);
+ flex-wrap:wrap;
+ gap:10px;
+}
+.right-group{
+ display:flex;
+ align-items:center;
+ gap:15px;
+}
+.example{
+ font-size:12px;
+ color:#cbd5e1;
+ background:rgba(0,0,0,0.3);
+ padding:2px 8px;
+ border-radius:20px;
+}
+.length-box{
+ margin:20px 0;
+}
+.length-box input{
+ width:100%;
+ cursor:pointer;
+}
+.strength{
+ height:12px;
+ background:#1e293b;
+ border-radius:20px;
+ overflow:hidden;
+ margin-top:15px;
+}
+.strength-bar{
+ height:100%;
+ width:0%;
+ transition:.3s;
+}
+#strengthText{
+ margin-top:8px;
+ font-weight:bold;
+}
+.crack-time{
+ font-size:12px;
+ background:#00000066;
+ display:inline-block;
+ padding:3px 10px;
+ border-radius:20px;
+ margin-top:8px;
+}
+.footer{
+ margin-top:25px;
+ text-align:center;
+ font-size:13px;
+ border-top:1px solid rgba(255,255,255,.2);
+ padding-top:15px;
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:8px;
+}
+.footer span i{
+ margin-left:6px;
+}
+.notify{
+ position:fixed;
+ bottom:20px;
+ left:20px;
+ background:#4caf50;
+ color:white;
+ padding:12px 24px;
+ border-radius:40px;
+ font-weight:bold;
+ opacity:0;
+ transition:0.3s;
+ pointer-events:none;
+ z-index:999;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1><i class="fa-solid fa-key"></i> تولید رمز عبور حرفه‌ای</h1>
+
+<div class="output">
+<input type="text" id="password" readonly>
+<button class="btn copy" id="copyBtn"><i class="fa-solid fa-copy"></i></button>
+<button class="btn refresh" id="refreshBtn"><i class="fa-solid fa-arrow-rotate-right"></i></button>
+</div>
+
+<div class="length-box">
+<label>طول رمز: <span id="lenValue">18</span></label>
+<input type="range" min="6" max="64" value="18" id="length">
+</div>
+
+<div class="option">
+ <span>حروف بزرگ</span>
+ <div class="right-group">
+   <div class="example">(A B C D E)</div>
+   <input type="checkbox" id="upper" checked>
+ </div>
+</div>
+
+<div class="option">
+ <span>حروف کوچک</span>
+ <div class="right-group">
+   <div class="example">(a b c d e)</div>
+   <input type="checkbox" id="lower" checked>
+ </div>
+</div>
+
+<div class="option">
+ <span>اعداد</span>
+ <div class="right-group">
+   <div class="example">(1 2 3 4 5)</div>
+   <input type="checkbox" id="number" checked>
+ </div>
+</div>
+
+<div class="option">
+ <span>علائم</span>
+ <div class="right-group">
+   <div class="example">(@ # $ % & !)</div>
+   <input type="checkbox" id="symbol" checked>
+ </div>
+</div>
+
+<div class="option">
+ <span>کاراکترهای مبهم</span>
+ <div class="right-group">
+   <div class="example">(O 0 l I 1)</div>
+   <input type="checkbox" id="ambiguous">
+ </div>
+</div>
+
+<div class="strength"><div class="strength-bar" id="strengthBar"></div></div>
+<div id="strengthText">قدرت رمز</div>
+<div id="crackEstimate" class="crack-time">⏱️ زمان تخمینی کرک: --</div>
+
+<button class="btn generate" id="generateBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> ساخت رمز جدید</button>
+
+<div class="footer">
+<span><i class="fa-regular fa-user"></i> سعید گلستانی</span>
+<span><i class="fa-solid fa-mobile-alt"></i> ۰۹۱۲۳۱۷۵۸۶۳</span>
+<span><i class="fa-regular fa-code-branch"></i> نسخه ۲.۲.۰</span>
+</div>
+</div>
+<div id="notification" class="notify">✅ رمز کپی شد</div>
+
+<script>
+const lengthSlider = document.getElementById("length");
+const lenValue = document.getElementById("lenValue");
+const passwordInput = document.getElementById("password");
+const upperChk = document.getElementById("upper");
+const lowerChk = document.getElementById("lower");
+const numberChk = document.getElementById("number");
+const symbolChk = document.getElementById("symbol");
+const ambiguousChk = document.getElementById("ambiguous");
+const generateBtn = document.getElementById("generateBtn");
+const refreshBtn = document.getElementById("refreshBtn");
+const copyBtn = document.getElementById("copyBtn");
+const strengthBar = document.getElementById("strengthBar");
+const strengthText = document.getElementById("strengthText");
+const crackEstimateDiv = document.getElementById("crackEstimate");
+
+let lastPassword = "";
+let autoGenDisabled = false;
+
+lengthSlider.oninput = () => { 
+ lenValue.innerText = lengthSlider.value; 
+ if(!autoGenDisabled) generatePassword(); 
+};
+
+function secureRandom(max) {
+ const arr = new Uint32Array(1);
+ crypto.getRandomValues(arr);
+ return arr[0] % max;
+}
+
+function shuffleString(str) {
+ let arr = str.split('');
+ for(let i=arr.length-1;i>0;i--){
+   let j = secureRandom(i+1);
+   [arr[i],arr[j]]=[arr[j],arr[i]];
+ }
+ return arr.join('');
+}
+
+function getCharSet() {
+ let upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+ let lower = "abcdefghijkmnopqrstuvwxyz";
+ let numbers = "23456789";
+ let symbols = "!@#$%^&*()_+-=[]{}<>?/";
+
+ if(ambiguousChk.checked){
+   upper += "IO";
+   lower += "l";
+   numbers += "01";
+ }
+
+ let chars = "";
+ if(upperChk.checked) chars += upper;
+ if(lowerChk.checked) chars += lower;
+ if(numberChk.checked) chars += numbers;
+ if(symbolChk.checked) chars += symbols;
+ return chars;
+}
+
+function generatePassword() {
+ let chars = getCharSet();
+ if(chars === ""){
+   alert("⚠️ حداقل یک گزینه را انتخاب کنید");
+   return;
+ }
+
+ let len = parseInt(lengthSlider.value);
+ let passwordArray = [];
+ for(let i=0;i<len;i++){
+   passwordArray.push(chars[secureRandom(chars.length)]);
+ }
+ 
+ let password = shuffleString(passwordArray.join(''));
+ 
+ if(password === lastPassword && len>4){
+   let arrP = password.split('');
+   if(arrP.length>1){
+     let idx1 = secureRandom(arrP.length);
+     let idx2 = secureRandom(arrP.length);
+     [arrP[idx1], arrP[idx2]] = [arrP[idx2], arrP[idx1]];
+     password = arrP.join('');
+   }
+ }
+ lastPassword = password;
+ passwordInput.value = password;
+ updateStrength(password);
+ updateCrackTime(password);
+ localStorage.setItem("saeedLastPass", password);
+}
+
+function updateStrength(pwd){
+ let score = 0;
+ if(pwd.length >= 12) score++;
+ if(pwd.length >= 18) score++;
+ if(/[A-Z]/.test(pwd)) score++;
+ if(/[a-z]/.test(pwd)) score++;
+ if(/[0-9]/.test(pwd)) score++;
+ if(/[^A-Za-z0-9]/.test(pwd)) score++;
+ 
+ // اگر کاراکتر مبهم فعال باشد، یک امتیاز کم می‌کنیم (چون امنیت واقعی کمتر است)
+ if(ambiguousChk.checked) score = Math.max(0, score-1);
+ 
+ let percent = (score/6)*100;
+ strengthBar.style.width = percent+"%";
+ 
+ if(score<=2){
+   strengthBar.style.background = "#f44336";
+   strengthText.innerText = "🔴 ضعیف";
+ } else if(score<=4){
+   strengthBar.style.background = "#ff9800";
+   strengthText.innerText = "🟠 متوسط";
+ } else if(score<=5){
+   strengthBar.style.background = "#ffc107";
+   strengthText.innerText = "🟡 قوی";
+ } else {
+   strengthBar.style.background = "#4caf50";
+   strengthText.innerText = "🟢 بسیار قوی";
+ }
+}
+
+function estimateCrackTime(password){
+ let chars = getCharSet();
+ let charsetSize = chars.length;
+ if(charsetSize === 0) return 0;
+ let possibilities = Math.pow(charsetSize, password.length);
+ let guessesPerSec = 1e12;
+ let seconds = possibilities / guessesPerSec;
+ return seconds;
+}
+
+function updateCrackTime(pwd){
+ let sec = estimateCrackTime(pwd);
+ if(sec === 0 || !isFinite(sec)){
+   crackEstimateDiv.innerHTML = "⏱️ زمان تخمینی کرک: کمتر از یک ثانیه";
+   return;
+ }
+ if(sec < 1){
+   crackEstimateDiv.innerHTML = "⚠️ رمز بسیار ضعیف (کرک فوری)";
+ } else if(sec < 3600){
+   crackEstimateDiv.innerHTML = `⏱️ زمان تخمینی: ${Math.floor(sec)} ثانیه`;
+ } else if(sec < 86400){
+   crackEstimateDiv.innerHTML = `⏱️ زمان تخمینی: ${(sec/3600).toFixed(1)} ساعت`;
+ } else if(sec < 31536000){
+   crackEstimateDiv.innerHTML = `⏱️ زمان تخمینی: ${(sec/86400).toFixed(1)} روز`;
+ } else {
+   let years = sec/31536000;
+   if(years > 1e6){
+     crackEstimateDiv.innerHTML = "🔒 میلیون‌ها سال (بسیار امن)";
+   } else {
+     crackEstimateDiv.innerHTML = `⏱️ زمان تخمینی: ${years.toFixed(1)} سال`;
+   }
+ }
+}
+
+function copyPassword(){
+ if(!passwordInput.value){
+   alert("هیچ رمزی وجود ندارد");
+   return;
+ }
+ navigator.clipboard.writeText(passwordInput.value);
+ let notif = document.getElementById("notification");
+ notif.style.opacity = "1";
+ setTimeout(() => { notif.style.opacity = "0"; }, 1500);
+}
+
+function attachAutoGen(){
+ let elements = [lengthSlider, upperChk, lowerChk, numberChk, symbolChk, ambiguousChk];
+ elements.forEach(el => {
+   el.addEventListener("change", () => { if(!autoGenDisabled) generatePassword(); });
+ });
+ lengthSlider.addEventListener("input", () => { if(!autoGenDisabled) generatePassword(); });
+}
+attachAutoGen();
+
+generateBtn.onclick = () => { autoGenDisabled=false; generatePassword(); };
+refreshBtn.onclick = () => { autoGenDisabled=false; generatePassword(); };
+copyBtn.onclick = copyPassword;
+
+let saved = localStorage.getItem("saeedLastPass");
+if(saved && saved.length>0){
+ passwordInput.value = saved;
+ lastPassword = saved;
+ updateStrength(saved);
+ updateCrackTime(saved);
+} else {
+ generatePassword();
+}
+</script>
+</body>
+</html>
